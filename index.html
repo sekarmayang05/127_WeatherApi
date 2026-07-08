@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pencarian Kota - MapTiler Geocoding</title>
+    <style>
+        /* Background kombinasi biru-hijau dengan motif Peta Dunia */
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Gradient Biru ke Hijau Cerah */
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 40%, #2c5364 70%, #00b4db 100%);
+            /* Overlay gambar peta dunia */
+            background-image: linear-gradient(135deg, rgba(15, 32, 39, 0.85), rgba(0, 180, 219, 0.4)), 
+                              url('https://images.unsplash.com/photo-1569336415962-a4bd9f69cd83?q=80&w=1600&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* Kotak utama (Card) dengan efek kaca transparan / Glassmorphism */
+        .card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 460px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Bagian Identitas (Nama & NIM) yang diserasikan */
+        .profile-section {
+            background: rgba(0, 180, 219, 0.08);
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #00b4db;
+        }
+        .profile-section h3 {
+            margin: 4px 0;
+            font-size: 15px;
+            color: #0083b0;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        /* Baris pencarian */
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        input[type="text"]:focus {
+            border-color: #00b4db;
+            box-shadow: 0 0 8px rgba(0, 180, 219, 0.3);
+            background: #fff;
+        }
+
+        /* Tombol Cari gradasi Hijau-Biru */
+        button {
+            background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 180, 219, 0.3);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 180, 219, 0.5);
+            background: linear-gradient(135deg, #0083b0 0%, #00b4db 100%);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Area hasil penelusuran */
+        .result-section h4 {
+            margin: 0 0 20px 0;
+            color: #1e293b;
+            font-size: 18px;
+            font-weight: 700;
+            border-bottom: 3px solid #00b4db;
+            padding-bottom: 8px;
+            display: inline-block;
+        }
+        
+        .result-label {
+            font-size: 12px;
+            color: #0083b0;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 4px;
+            margin-top: 14px;
+        }
+
+        .result-value {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: #1e293b;
+            min-height: 22px;
+            line-height: 1.4;
+        }
+        
+        #place_name_id {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0083b0;
+        }
+        
+        hr {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+            margin: 14px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="profile-section">
+            <h3> Sekar Mayang</h3>
+            <h3> 20240140127</h3>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="input-kota" placeholder="Masukkan nama kota/daerah...">
+            <button id="btn-cari">CARI</button>
+        </div>
+
+        <div class="result-section">
+            <h4>Hasil Penelusuran :</h4>
+            
+            <p id="place_name_id" class="result-value"></p>
+            <hr>
+            
+            <div class="result-label">Kota / Daerah</div>
+            <p id="matching_text" class="result-value">-</p>
+            <hr>
+            
+            <div class="result-label">Tipe Lokasi</div>
+            <p id="place_type_name" class="result-value">-</p>
+            <hr>
+            
+            <div class="result-label">Koordinat Geografis</div>
+            <p id="coordinates" class="result-value">-</p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    
+    <script>
+        $("#btn-cari").click(function(){
+            let kota = $("#input-kota").val();
+            
+            const urlapi = "https://api.maptiler.com/geocoding/" + kota + ".json?key=Om5sIx3UPPZrVVGHQwjO&language=id";
+
+            $.ajax({
+                url : urlapi,
+                method : "GET",
+                success : function(data){
+                    console.log(data);
+                    
+                    document.getElementById("place_name_id").innerHTML = data.features[0].place_name_id;
+                    document.getElementById("matching_text").innerHTML = data.features[0].matching_text;
+                    document.getElementById("place_type_name").innerHTML = data.features[0].place_type[0];
+                    document.getElementById("coordinates").innerHTML = data.features[0].geometry.coordinates;
+                },
+                error : function(error){
+                    console.log(error);
+                }
+            })
+        });
+    </script>
+
+</body>
+</html>
